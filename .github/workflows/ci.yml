@@ -3,8 +3,6 @@ name: ci
 # ADR 0011: own CI on GitHub-hosted runners. pull_request (never pull_request_target), so a fork's pull request
 # runs with no secrets and a read-only token.
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:
