@@ -131,7 +131,9 @@ jobs:
         run: gitleaks git --redact --no-banner
       - name: H2 private terms
         # A fork's pull request has no secrets, so the list is missing there; maintainers' runs always check.
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        # Dependabot runs read Dependabot secrets (none set), so the list is missing there too: its diff is
+        # manifest versions only, and every owner pull request still runs this check with the list.
+        if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
         run: scripts/private-terms-check.sh
