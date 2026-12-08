@@ -1,0 +1,6 @@
+$ curl -s -H "authorization: Bearer $SIGNAL" -d @examples/signal-7d.json localhost:8070/v1/signal
+
+$ curl -s -H "authorization: Bearer $JOB" -d '{"consumer":"example-job"}' localhost:8070/v1/admit
+{"decision":"allow","would":"api","lease_id":"l00000001","lease_ttl_s":7200,"share":0.45,"used":0,"allowance":0,"remaining":0,"state":"OVER_PACE","reset_at":4102444800}
+$ curl -s -H "authorization: Bearer $JOB" localhost:8070/v1/status/example-job
+{"consumer":"example-job","state":"OVER_PACE","mode":"observe","share":0.45,"used":0,"reserved":0,"allowance":0,"remaining":0,"open_leases":1,"reset_at":4102444800,"meter_age_s":1}
