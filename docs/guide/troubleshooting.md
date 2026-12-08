@@ -146,6 +146,7 @@ Open an issue at [github.com/Egoushka/subgate/issues/new/choose](https://github.
 
 - the version (`subgate --version`, or the image tag),
 - your OS and whether you run the container or a built binary,
+- the output of `subgate doctor`,
 - the exact command or request,
 - the full output or response.
 

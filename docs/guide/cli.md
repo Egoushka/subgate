@@ -1,6 +1,6 @@
 ---
 title: "Commands"
-description: "The subgate command line: serve, run, statusline, sample, token, the health check, exit codes and environment variables."
+description: "The subgate command line: serve, run, statusline, sample, token, doctor, the health check, exit codes and environment variables."
 order: 5
 section: "Reference"
 ---
@@ -15,6 +15,7 @@ subgate run [--consumer <name>] [--on-unavailable run|hold] -- <command...>
 subgate statusline [--consumer <name>]
 subgate sample [--once] [--interval <n>s|m|h]
 subgate token new <name>
+subgate doctor [--config <file>]
 ```
 
 In the container image the binary is `/app/subgate`; in a build from a clone it is `out/Subgate`.
@@ -101,3 +102,13 @@ Calls `GET /healthz` on `SUBGATE_URL` and exits 0 when it answers 200, and 1 oth
 ```bash
 docker exec <container> /app/subgate --healthcheck
 ```
+
+## doctor
+
+```bash
+subgate doctor
+subgate doctor --config subgate.yaml
+docker run --rm ghcr.io/egoushka/subgate doctor
+```
+
+Prints one markdown report to paste into an issue: the version, the platform, which settings are set (never their values) and a list of checks, each `ok` or `FAIL`. Tokens, hashes and your home directory are redacted before anything is printed. It sends nothing anywhere. With `--config` it also checks the config file. It exits 0 when every check passes and 1 when one fails.

@@ -63,6 +63,9 @@ it:
 docker run --rm ghcr.io/egoushka/subgate:0.1.0 --version
 ```
 
+`subgate doctor` prints a redacted report for an issue and sends nothing; with the image, run
+`docker run --rm ghcr.io/egoushka/subgate doctor`.
+
 ### Connect your own subscription
 
 This needs Claude Code signed in on the same machine: `subgate sample` posts the plan's meter, and `subgate run`
