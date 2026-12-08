@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.1](https://github.com/Egoushka/subgate/compare/v0.1.0...v0.1.1) (2026-12-08)
+
+
+### Features
+
+* **subgate:** doctor command and clean-install outsider check ([#48](https://github.com/Egoushka/subgate/issues/48)) ([7f51ae3](https://github.com/Egoushka/subgate/commit/7f51ae3cff8cbe1e44fdef4a28193e41ab31754f))
+
+
+### Bug Fixes
+
+* readme manifest to .github/readme/readme.toml, GitHub showed it as the README ([#43](https://github.com/Egoushka/subgate/issues/43)) ([9350bd0](https://github.com/Egoushka/subgate/commit/9350bd0de6b9f7748233a4139edc5db819fa750e))
+
 ## 0.1.0 (2026-11-15)
 
 
