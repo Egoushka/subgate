@@ -1,6 +1,6 @@
 # CLAUDE.md — subgate
 
-A .NET 10 Native AOT ledger that paces each consumer's weekly share of one AI subscription: consumers ask before a job and report after; subgate is never in the request path. Public repository. Phase 0: docs only; code starts on the owner's OK of `docs/specs/v0.1.md`.
+A .NET 11 Native AOT ledger that paces each consumer's weekly share of one AI subscription: consumers ask before a job and report after; subgate is never in the request path. Public repository. Phase 0: docs only; code starts on the owner's OK of `docs/specs/v0.1.md`.
 
 ## Public vs private — the rule for every file
 

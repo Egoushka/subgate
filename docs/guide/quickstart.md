@@ -9,7 +9,7 @@ This page takes you from nothing to a running server that has answered one quest
 
 ## What you need
 
-- A way to run it: Docker (for the published image), or the .NET 10 SDK and a clone (to build it yourself).
+- A way to run it: Docker (for the published image), or the .NET 11 SDK and a clone (to build it yourself).
 - `curl` to call the API.
 - Claude Code on the same machine only if you later want `subgate run`, `subgate sample` or `subgate statusline`. The server itself does not need it.
 
@@ -28,7 +28,7 @@ The image has no shell and no config. The binary is `/app/subgate`, it listens o
 
 ### Option 2: build from a clone
 
-subgate is built with .NET 10 and Native AOT. Until its pace engine is on nuget.org, a script downloads the engine's source at a pinned commit (`external/pace.ref`) before the build. The script needs `curl` and `tar`.
+subgate is built with .NET 11 and Native AOT. Until its pace engine is on nuget.org, a script downloads the engine's source at a pinned commit (`external/pace.ref`) before the build. The script needs `curl` and `tar`.
 
 ```bash
 git clone https://github.com/Egoushka/subgate.git
@@ -38,7 +38,7 @@ dotnet publish src/Subgate/Subgate.csproj -c Release -o out
 out/Subgate --version
 ```
 
-Native AOT needs the platform's native build tools. The repository's Dockerfile builds on the `mcr.microsoft.com/dotnet/sdk:10.0-noble-aot` image, which has them. If the publish fails on a missing native tool, build the image instead: `docker build -t subgate .`.
+Native AOT needs the platform's native build tools. The repository's Dockerfile builds on the `mcr.microsoft.com/dotnet/sdk:11.0-resolute-aot` image, which has them. If the publish fails on a missing native tool, build the image instead: `docker build -t subgate .`.
 
 ## Start the server
 
