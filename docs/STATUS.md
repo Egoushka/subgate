@@ -17,6 +17,7 @@ Phase 0 (design) with v0.1 code under way: the provider parsers are in review (#
 | 2026-10-29 | v0.2 weight-controller spec proposed: the plan is published, a gateway writer is an optional separate adapter (ADR 0013) | lead |
 | 2026-10-29 | Build v0.1 as a ledger with `hold` and `GET /v1/plan`; no gateway writer (ADR 0013 amended, v0.2 spec cycle plan re-cut) | owner |
 | 2026-10-29 | S1 passed: `/usage` gives the meters at $0; run events carry both windows in an undocumented `unifiedWindows` (ADR 0012) | lead |
+| 2026-12-08 | Moved from .NET 10 to .NET 11 (STS, SDK 11.0.100); ADR 0002's choice of Native AOT stands | owner |
 
 ## Next
 
