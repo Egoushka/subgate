@@ -40,7 +40,7 @@ public static partial class Redactor
     [GeneratedRegex(@"\b(?:gh[pousr]_|github_pat_|sk-|xox[abprs]-|AKIA)[A-Za-z0-9_\-]{8,}")]
     private static partial Regex KnownTokenPrefix();
 
-    // 100.64.0.0/10 (the tailnet range), 10/8, 172.16/12, 192.168/16 and link-local 169.254/16.
+    // the carrier-grade NAT range (RFC 6598), 10/8, 172.16/12, 192.168/16 and link-local 169.254/16.
     [GeneratedRegex(@"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3})\b")]
     private static partial Regex PrivateAddress();
 

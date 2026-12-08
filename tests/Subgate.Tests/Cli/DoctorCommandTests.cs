@@ -124,7 +124,7 @@ public class DoctorCommandTests
         using var harness = new CliHarness();
         var home = Path.Combine(harness.Directory, "home-of-planted-user");
         var config = Path.Combine(harness.Directory, "secret.yaml");
-        File.WriteAllText(config, $"listen: 100.64.7.7:8070\nowner: {FakeToken}\nsignal:\n  token_sha256: {FakeToken}\n");
+        File.WriteAllText(config, $"listen: 100.96.7.7:8070\nowner: {FakeToken}\nsignal:\n  token_sha256: {FakeToken}\n");
         var environment = harness.Environment(
             FakeToken, new DownHandler(), consumer: FakeGithubToken,
             extra:
@@ -139,7 +139,7 @@ public class DoctorCommandTests
 
         Assert.Equal(1, result.ExitCode);
         var printed = result.Output + result.Error;
-        foreach (var secret in new[] { FakeToken, FakeGithubToken, FakeUser, FakePassword, "100.64.7.7", "box.ts.net", home })
+        foreach (var secret in new[] { FakeToken, FakeGithubToken, FakeUser, FakePassword, "100.96.7.7", "box.ts.net", home })
         {
             Assert.DoesNotContain(secret, printed);
         }
@@ -150,7 +150,7 @@ public class DoctorCommandTests
     [InlineData("http://user:pw@example.com/a", null, "http://<redacted>@example.com/a")]
     [InlineData("Authorization: Bearer abcdef", null, "Authorization: Bearer <redacted>")]
     [InlineData("reach 192.168.1.20 and 10.0.0.5 and 172.20.1.1", null, "reach <redacted> and <redacted> and <redacted>")]
-    [InlineData("tailnet 100.64.0.9 100.127.1.1", null, "tailnet <redacted> <redacted>")]
+    [InlineData("tailnet 100.100.0.9 100.127.1.1", null, "tailnet <redacted> <redacted>")]
     [InlineData("public 100.128.0.1 and 8.8.8.8", null, "public 100.128.0.1 and 8.8.8.8")]
     [InlineData("host nas.lab and box.tail1234.ts.net", null, "host <redacted> and <redacted>")]
     [InlineData("0123456789abcdef0123456789abcdef0123", null, "<redacted>")]
