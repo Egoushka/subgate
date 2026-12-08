@@ -3,7 +3,7 @@
 # from this checkout. subgate is published as a container image; this takes that image from the registry without Docker
 # (the layers are plain tarballs, checked against their digests), starts the service on a throwaway config, asks it once
 # and runs `subgate doctor`. Exit 0 only when every step worked. No published release is a failure, not a skip.
-# Optional: GH_TOKEN raises the GitHub API rate limit; it is never required.
+# It reads github.com and the registry only, never the GitHub API, so it needs no token and has no API rate limit.
 set -euo pipefail
 
 REPO=Egoushka/subgate
@@ -38,21 +38,16 @@ else
   fail "sha256sum or shasum is required on the machine"
 fi
 
-auth=()
-[ -z "${GH_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $GH_TOKEN")
-
 echo "== latest release of $REPO"
-code=$(curl -sS -o "$work/latest.json" -w '%{http_code}' ${auth[@]+"${auth[@]}"} \
-  -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$REPO/releases/latest") \
-  || fail "could not reach the GitHub API"
-case "$code" in
-  200) ;;
-  404) fail "$REPO has no published release yet; there is nothing to install" ;;
-  403 | 429) fail "GitHub API rate limit (HTTP $code); set GH_TOKEN and retry" ;;
-  *) fail "GitHub API answered HTTP $code" ;;
+# github.com/<repo>/releases/latest redirects to the tag page of the latest release (and to the releases list when there
+# is none). It is not the API, so it has no per-address rate limit that a shared machine can exhaust.
+final=$(curl -sSL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest") \
+  || fail "could not reach github.com"
+case "$final" in
+  */releases/tag/*) tag=${final##*/releases/tag/} ;;
+  *) fail "$REPO has no published release yet; there is nothing to install" ;;
 esac
-tag=$(sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' "$work/latest.json" | head -n 1)
-[ -n "$tag" ] || fail "the latest release has no tag_name"
+[ -n "$tag" ] || fail "the latest release has no tag"
 version=${tag#v}
 echo "latest: $tag (image $IMAGE:$version)"
 
