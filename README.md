@@ -26,6 +26,10 @@ flowchart LR
 
 It never sits in the request path, never holds a token or key, never changes how your client identifies itself, never rotates accounts, and never helps get past a limit. It serves one owner.
 
+## Docs
+
+Install, configure and fix problems: [hrabovskyi.online/projects/subgate/docs/](https://hrabovskyi.online/projects/subgate/docs/).
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
