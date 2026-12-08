@@ -1,0 +1,23 @@
+# README system (Egoushka/ci readme-kit): the banner, the promise line and the demo are drawn from this file.
+name = "subgate"
+promise = "A self-hosted ledger that gives each of your programs a paced weekly share of your own AI subscription."
+kind = "tool"
+tags = ["C# / .NET 10", "HTTP API", "CLI", "self-hosted"]
+
+# Recorded with `subgate serve --config examples/config.yaml` running and the example tokens in $SIGNAL and $JOB
+# (examples/README.md); the same calls are in the Quickstart.
+[demo]
+title = "a meter reading in, then one program asks before a job"
+cols = 76
+
+[[demo.step]]
+cmd = "curl -s -H \"authorization: Bearer $SIGNAL\" -d @examples/signal-7d.json localhost:8070/v1/signal"
+
+[[demo.step]]
+cmd = "curl -s -H \"authorization: Bearer $JOB\" -d '{\"consumer\":\"example-job\"}' localhost:8070/v1/admit"
+
+[[demo.step]]
+cmd = "curl -s -H \"authorization: Bearer $JOB\" localhost:8070/v1/status/example-job"
+
+[quickstart]
+image = "mcr.microsoft.com/dotnet/sdk:10.0"
