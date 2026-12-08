@@ -2,7 +2,7 @@
 name = "subgate"
 promise = "A self-hosted ledger that gives each of your programs a paced weekly share of your own AI subscription."
 kind = "tool"
-tags = ["C# / .NET 10", "HTTP API", "CLI", "self-hosted"]
+tags = ["C# / .NET 11", "HTTP API", "CLI", "self-hosted"]
 
 # Recorded with `subgate serve --config examples/config.yaml` running and the example tokens in $SIGNAL and $JOB
 # (examples/README.md); the same calls are in the Quickstart.
@@ -20,4 +20,4 @@ cmd = "curl -s -H \"authorization: Bearer $JOB\" -d '{\"consumer\":\"example-job
 cmd = "curl -s -H \"authorization: Bearer $JOB\" localhost:8070/v1/status/example-job"
 
 [quickstart]
-image = "mcr.microsoft.com/dotnet/sdk:10.0"
+image = "mcr.microsoft.com/dotnet/sdk:11.0"

@@ -4,8 +4,8 @@ namespace Subgate.Tests.Cli;
 
 public class DoctorCommandTests
 {
-    private const string FakeToken = "tok_Zq7Hn2Vb9Xc4Lm8Rk1Wd5Ts3Yp6Gf0AaBbCc";
-    private const string FakeGithubToken = "ghp_ABCDEFGHIJKLMNOPQRSTUVWX0123456789";
+    private const string FakeToken = "tok_Zq7Hn2Vb9Xc4Lm8Rk1Wd5Ts3Yp6Gf0AaBbCc"; // gitleaks:allow (fake test value)
+    private const string FakeGithubToken = "ghp_ABCDEFGHIJKLMNOPQRSTUVWX0123456789"; // gitleaks:allow (fake test value)
     private const string FakeUser = "planted-user";
     private const string FakePassword = "planted-pass-9d3f";
 

@@ -1,0 +1,9 @@
+# Placeholder tokens in docs/guide/quickstart.md, committed before the inline allow marker was used there.
+a54eac0b5a5fe141973db08d33ce221e1617cce9:docs/guide/quickstart.md:generic-api-key:55
+a54eac0b5a5fe141973db08d33ce221e1617cce9:docs/guide/quickstart.md:generic-api-key:59
+a54eac0b5a5fe141973db08d33ce221e1617cce9:docs/guide/quickstart.md:generic-api-key:64
+a54eac0b5a5fe141973db08d33ce221e1617cce9:docs/guide/quickstart.md:curl-auth-header:89
+a54eac0b5a5fe141973db08d33ce221e1617cce9:docs/guide/quickstart.md:curl-auth-header:98
+# The fake test tokens as first committed (now marked inline).
+ea49ad6f7219b93105cf451104836b6c4340c6db:tests/Subgate.Tests/Cli/DoctorCommandTests.cs:generic-api-key:7
+ea49ad6f7219b93105cf451104836b6c4340c6db:tests/Subgate.Tests/Cli/DoctorCommandTests.cs:generic-api-key:8

@@ -35,7 +35,7 @@ reset is in 2100), so <code>example-job</code> is over pace and enforce mode wou
 
 ## Quickstart
 
-You need the .NET 10 SDK, git and curl. This builds subgate from a clone, starts it on the example config and asks it
+You need the .NET 11 SDK, git and curl. This builds subgate from a clone, starts it on the example config and asks it
 once; it needs no account and no subscription. The tokens are the public placeholders from
 [examples/README.md](examples/README.md): use them only for this trial.
 
