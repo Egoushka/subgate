@@ -12,6 +12,7 @@ public static class Program
                subgate statusline [--consumer <name>]
                subgate sample [--once] [--interval <n>s|m|h]
                subgate token new <name>
+               subgate doctor [--config <file>]
         """;
 
     public static int Main(string[] args)
@@ -39,6 +40,8 @@ public static class Program
                 return RunClient(env => HealthcheckCommand.Run(error, env), environment);
             case ["serve", ..]:
                 return ServeCommand.Run(args[1..], output, error);
+            case ["doctor", ..]:
+                return RunClient(env => Task.FromResult(DoctorCommand.Run(args[1..], output, error, env)), environment);
             case ["token", ..]:
                 return TokenCommand.Run(args[1..], output, error);
             case ["run", ..]:
