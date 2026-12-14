@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/Egoushka/subgate/compare/v0.1.1...v0.1.2) (2026-12-14)
+
+
+### Performance Improvements
+
+* **build:** skip analyzers in dev builds, keep them in the gate ([#50](https://github.com/Egoushka/subgate/issues/50)) ([0a5ea34](https://github.com/Egoushka/subgate/commit/0a5ea34481dd508ca730446e5ef678b4406e44ec))
+
 ## [0.1.1](https://github.com/Egoushka/subgate/compare/v0.1.0...v0.1.1) (2026-12-08)
 
 
