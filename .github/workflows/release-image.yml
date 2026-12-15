@@ -1,10 +1,10 @@
 name: release-image
 
-# I1: each release-please release pushes ghcr.io/egoushka/subgate:<version> for linux/amd64 and linux/arm64.
-# release-please publishes with the release App's token, so this event fires (GITHUB_TOKEN's would not).
+# I1: each release tag (`ws release subgate --tag vX`) pushes ghcr.io/egoushka/subgate:<version> for linux/amd64 and linux/arm64.
+# Triggered by the tag push itself: a release created by GITHUB_TOKEN fires no `release` event.
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*.*.*"]
 
 permissions:
   contents: read

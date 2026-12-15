@@ -25,4 +25,3 @@ Cycle plan: [v0.2 spec](specs/v0.2-weight-controller.md#cycle-plan).
 
 1. Cycle 1, done 2026-10-29: `Switchknife.Pace` engine and attribution (switchknife#32, #33; merged as #36, #37). T1 to T6, T16, T19 and the attribution simulation T3 pass in its CI. Open: tag `pace/v0.1.0` (its publish to nuget.org waits for the owner's approval in the release environment).
 2. Cycle 2: subgate on the engine: parsers (#9, #3), store, policy, observe-mode API (#4), CLI (#5). Needs `pace/v0.1.0` on nuget.org.
-3. Release-please needs the `egoushka-release` App on this repository and its private key as a secret (owner).
