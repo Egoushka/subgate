@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones are named goals with due dates. Each feature or fix is a patch release; closing a milestone cuts a minor version.
+Milestones are named goals with due dates. Tags and the CHANGELOG are cut with `ws release subgate --yes` (a release PR) and, after it merges, `ws release subgate --tag vX` (feat minor, fix/perf patch, breaking major; minor below 1.0). Closing a milestone cuts a minor version.
 
 | Milestone | Due | Goal | Done when | Minor |
 |---|---|---|---|---|
