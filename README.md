@@ -11,18 +11,9 @@
 
 A self-hosted ledger that gives each of your programs a paced weekly share of your own AI subscription.
 
-**Status: v0.1.0 released (2026-11-15), observe mode.** It keeps the ledger and answers every question with
-`allow`, plus what enforce mode `would` answer; enforcing that answer comes with v0.2 ([roadmap](docs/roadmap.md)).
-Release 0.1.0 is a [GitHub release](https://github.com/Egoushka/subgate/releases/tag/v0.1.0) and the container image
-`ghcr.io/egoushka/subgate:0.1.0` (linux/amd64 and linux/arm64).
-
-> [!IMPORTANT]
-> subgate is independent software, not affiliated with or endorsed by Anthropic. Run it yourself, for your own subscription, on your own login, for your own programs. Never host it for other people or share a subscription through it. Whether your use complies with Anthropic's Consumer Terms and Usage Policy is yours to check; see [docs/legal.md](docs/legal.md).
-
-One Claude Max plan has one weekly allowance, shared by you and every program you run on your login: coding agents,
-background jobs, an assistant. Nothing stops one of them from spending the week by Wednesday, and none of them knows
-how much is left. Before a job, your program asks subgate "may I start, and how much is left?", runs Claude Code or
-the Agent SDK on your login as usual, straight to Anthropic, and reports what it used.
+<!-- readme:status:start -->
+**Active**. I work on it this month.
+<!-- readme:status:end -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/demo-dark.svg">
@@ -33,16 +24,22 @@ the Agent SDK on your login as usual, straight to Anthropic, and reports what it
 <a href="examples/README.md">examples/README.md</a>: the meter reads 42% with the whole week still ahead (the example's
 reset is in 2100), so <code>example-job</code> is over pace and enforce mode would send it to the API key.</sub>
 
+## Who uses it
+
+| Person | Job | Command |
+| --- | --- | --- |
+| Someone running several automated programs on one subscription | Check whether a job fits the program's paced share before it starts | `subgate run --consumer nightly-job -- claude -p "..." --output-format stream-json --verbose` |
+| The subscription owner | See the plan's weekly meter and the owner's remaining share in Claude Code | Configure `subgate statusline` as the Claude Code status-line command |
+| The person operating the ledger | Post the plan's meter reading on a timer | `subgate sample --once` |
+
 ## Quickstart
 
-You need the .NET 11 SDK, git and curl. This builds subgate from a clone, starts it on the example config and asks it
-once; it needs no account and no subscription. The tokens are the public placeholders from
-[examples/README.md](examples/README.md): use them only for this trial.
+Needs: .NET 11 SDK, git, and `curl`. This builds from a clone, starts the server on the example config, posts one meter reading, and asks once. It uses public placeholder tokens from [examples/README.md](examples/README.md); use them only for this local trial.
 
 ```sh
 git clone --depth 1 https://github.com/Egoushka/subgate && cd subgate
 scripts/fetch-pace.sh
-dotnet build src/Subgate -c Release -o out
+dotnet publish src/Subgate/Subgate.csproj -c Release -o out
 out/Subgate serve --config examples/config.yaml &
 for i in $(seq 60); do curl -sf localhost:8070/healthz && break; sleep 1; done
 SIGNAL=example-signal-token-0001 JOB=example-consumer-token-0001  # gitleaks:allow (public placeholders)
@@ -51,26 +48,17 @@ curl -sf -H "authorization: Bearer $JOB" -d '{"consumer":"example-job"}' localho
 kill %1
 ```
 
-`scripts/fetch-pace.sh` downloads the pace engine (`Switchknife.Pace`) at the commit pinned in `external/pace.ref`,
-until that engine is on nuget.org.
+`scripts/fetch-pace.sh` downloads the pace engine (`Switchknife.Pace`) at the commit pinned in `external/pace.ref`. It is needed until that engine is published on nuget.org (see `external/pace.ref`).
 
-### Run the released image
+Run the released container image instead of building:
 
-This needs Docker and a config of your own; [the quickstart guide](docs/guide/quickstart.md) writes one and mounts
-it:
-
-```text
+```sh
 docker run --rm ghcr.io/egoushka/subgate:0.1.0 --version
 ```
 
-`subgate doctor` prints a redacted report for an issue and sends nothing; with the image, run
-`docker run --rm ghcr.io/egoushka/subgate doctor`.
+To serve the example config from a container, follow [Quickstart](docs/guide/quickstart.md) (it shows the required `listen`/`state` mount).
 
-### Connect your own subscription
-
-This needs Claude Code signed in on the same machine: `subgate sample` posts the plan's meter, and `subgate run`
-wraps a job so it asks first and reports after. Make real tokens with `subgate token new <name>`; the
-[CLI guide](docs/guide/cli.md) and [configuration](docs/guide/configuration.md) have the rest.
+To connect a real subscription: make tokens with `subgate token new <name>`, put only `token_sha256` values in a private config, run `subgate serve --config <file>`, post the meter with `subgate sample`, and wrap jobs with `subgate run`. See [Configuration](docs/guide/configuration.md) and [Commands](docs/guide/cli.md).
 
 ## What it does
 
@@ -83,37 +71,54 @@ wraps a job so it asks first and reports after. Make real tokens with `subgate t
 - **Shows where the week went.** `GET /v1/status`, `GET /v1/status/{consumer}` and Prometheus metrics on `/metrics`.
 - **Measures you, never asks you.** Your own interactive sessions count toward the meter and are never held.
 
+## Measured
+
+Not measured in this editing session (2026-12-19, no shell available). The commands that produce each check are recorded so they can be run and the results filled in.
+
+| Claim | Command / source | Last run | Result |
+| --- | --- | --- | --- |
+| Acceptance smoke checks pass (health, admit, signal, status, metrics, no-credentials, no-admin-api, consumer status) against `examples/config.yaml` | `SUBGATE_CONSUMER_TOKEN=example-consumer-token-0001 SUBGATE_SIGNAL_TOKEN=example-signal-token-0001 scripts/smoke.sh` (runs `acceptance/v0.1/*.hurl`) | not run | not measured |
+| Unit and integration test suite passes | `scripts/check.sh` (prints pass/fail per test name) | not run | not measured |
+| Status-line wall time and serve RSS after 10,000 admit+report pairs (bench harness, B1/B2) | `scripts/bench.sh` (budgets defined in script/spec; record observed values) | not run | not measured |
+| Controller simulation self-checks pass | `python3 scripts/bench-controller.py --check` | not run | not measured |
+| Example config token hashes match placeholder tokens | `scripts/example-hashes.sh` | not run | not measured |
+
+Details and update instructions: [docs/claims.md](docs/claims.md). CI runs build, format, tests, smoke, bench, container, and hygiene checks on pull requests (`.github/workflows/ci.yml`).
+
+What is not measured: end-to-end accuracy of attribution against a real Anthropic subscription meter; real-world API spend saved; latency/overhead in production workloads; behavior under multi-day real usage. The attribution design and simulation are described in [docs/adr/0005-attribution.md](docs/adr/0005-attribution.md) and `scripts/bench-controller.py` (a model, not a production measurement).
+
 ## What it does not do
 
-- It never sits in the request path, never holds a token or key, never changes how your client identifies itself,
-  never rotates accounts, and never helps get past a limit.
-- It serves one owner. It is not a way to share a subscription with other people.
-- In v0.1 it does not enforce: every answer is `allow`. The `hold`, `api` (under a daily dollar cap) and `cheap`
-  answers are the [v0.2 spec](docs/specs/v0.2-weight-controller.md).
+- It is not a proxy and not in the request path. It does not hold provider tokens/keys, does not rotate accounts, and does not change how a client identifies itself.
+- It does not share a subscription across people. It is designed for one owner on one login. Independent software, not affiliated with or endorsed by Anthropic; see [docs/legal.md](docs/legal.md).
+- Release 0.1.0 does not enforce decisions: every admit answer is `allow`. The response includes a `would` field showing what enforce mode would answer. Enforce actions (`hold`, `api`, `cheap`) are specified for v0.2 ([spec](docs/specs/v0.2-weight-controller.md)).
+- It does not read the provider meter by itself; a reporter (`subgate sample`, `subgate statusline`, or `subgate run`) must post readings to `/v1/signal`.
+- It does not provide a web console in v0.1.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  jobs[Your automation] -->|ask, then report| sg[subgate]
-  you[Your status line] -->|meter| sg
-  jobs -->|your login, direct| plan[Anthropic]
-  you -->|your login, direct| plan
-  sg --> dash[Gauges, status API]
+  jobs[Automation / subgate run] -->|admit, then report| sg[subgate]
+  sampler[subgate sample or status line] -->|meter signal| sg
+  jobs -->|owner login, direct| provider[Provider API]
+  sampler -->|owner login, direct| provider
+  sg --> out[Status API and Prometheus metrics]
 ```
 
-The design is in [docs/](docs/): [features](docs/features.md), [architecture](docs/architecture.md) and its
-[ADRs](docs/adr/), the [v0.1 spec](docs/specs/v0.1.md) and the [roadmap](docs/roadmap.md).
+The config defines consumers (named programs), a percentage share for each, and hashed tokens. The ledger records meter signals and reported usage in a local SQLite state file (`state` in config). Admit decisions are paced against the weekly meter window; unused allowance carries forward within the window. See [architecture](docs/architecture.md), [how it works](docs/guide/how-it-works.md), and [ADRs](docs/adr/).
 
-## Docs
+## Status
 
-Install, configure and fix problems: [docs/guide](docs/guide/index.md) ([quickstart](docs/guide/quickstart.md),
-[configuration](docs/guide/configuration.md), [CLI](docs/guide/cli.md), [API](docs/guide/api.md),
-[how it works](docs/guide/how-it-works.md), [troubleshooting](docs/guide/troubleshooting.md)).
+v0.1.2 source (2026-12-14, see [CHANGELOG](CHANGELOG.md)); latest GitHub release tag: v0.1.0 (2026-11-15). Mode: observe (decisions are recorded; enforcement is planned for v0.2). .NET 11 / Native AOT. License: MIT.
 
 ## Help and feedback
 
-Found a bug or want something: [open an issue](https://github.com/Egoushka/subgate/issues/new/choose).
+- Guide: [docs/guide/index.md](docs/guide/index.md) (quickstart, configuration, commands, API, troubleshooting)
+- Design: [docs/features.md](docs/features.md), [docs/architecture.md](docs/architecture.md), [docs/roadmap.md](docs/roadmap.md), [docs/specs/v0.1.md](docs/specs/v0.1.md)
+- Claims/measurements: [docs/claims.md](docs/claims.md)
+- Legal/terms note: [docs/legal.md](docs/legal.md)
+- Issues: [github.com/Egoushka/subgate/issues/new/choose](https://github.com/Egoushka/subgate/issues/new/choose). Include `subgate doctor` output and remove tokens/hashes/real usage numbers.
 
 ## Licence
 
