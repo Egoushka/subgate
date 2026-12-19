@@ -34,12 +34,14 @@ reset is in 2100), so <code>example-job</code> is over pace and enforce mode wou
 
 ## Quickstart
 
-Needs: .NET 11 SDK, git, and `curl`. This builds from a clone, starts the server on the example config, posts one meter reading, and asks once. It uses public placeholder tokens from [examples/README.md](examples/README.md); use them only for this local trial.
+You need the .NET 11 SDK, git and curl. This builds subgate from a clone, starts it on the example config and asks it
+once; it needs no account and no subscription. The tokens are the public placeholders from
+[examples/README.md](examples/README.md): use them only for this trial.
 
 ```sh
 git clone --depth 1 https://github.com/Egoushka/subgate && cd subgate
 scripts/fetch-pace.sh
-dotnet publish src/Subgate/Subgate.csproj -c Release -o out
+dotnet build src/Subgate -c Release -o out
 out/Subgate serve --config examples/config.yaml &
 for i in $(seq 60); do curl -sf localhost:8070/healthz && break; sleep 1; done
 SIGNAL=example-signal-token-0001 JOB=example-consumer-token-0001  # gitleaks:allow (public placeholders)
@@ -48,18 +50,26 @@ curl -sf -H "authorization: Bearer $JOB" -d '{"consumer":"example-job"}' localho
 kill %1
 ```
 
-`scripts/fetch-pace.sh` downloads the pace engine (`Switchknife.Pace`) at the commit pinned in `external/pace.ref`. It is needed until that engine is published on nuget.org (see `external/pace.ref`).
+`scripts/fetch-pace.sh` downloads the pace engine (`Switchknife.Pace`) at the commit pinned in `external/pace.ref`,
+until that engine is on nuget.org.
 
-Run the released container image instead of building:
+### Run the released image
 
-```sh
+This needs Docker and a config of your own; [the quickstart guide](docs/guide/quickstart.md) writes one and mounts
+it:
+
+```text
 docker run --rm ghcr.io/egoushka/subgate:0.1.0 --version
 ```
 
-To serve the example config from a container, follow [Quickstart](docs/guide/quickstart.md) (it shows the required `listen`/`state` mount).
+`subgate doctor` prints a redacted report for an issue and sends nothing; with the image, run
+`docker run --rm ghcr.io/egoushka/subgate doctor`.
 
-To connect a real subscription: make tokens with `subgate token new <name>`, put only `token_sha256` values in a private config, run `subgate serve --config <file>`, post the meter with `subgate sample`, and wrap jobs with `subgate run`. See [Configuration](docs/guide/configuration.md) and [Commands](docs/guide/cli.md).
+### Connect your own subscription
 
+This needs Claude Code signed in on the same machine: `subgate sample` posts the plan's meter, and `subgate run`
+wraps a job so it asks first and reports after. Make real tokens with `subgate token new <name>`; the
+[CLI guide](docs/guide/cli.md) and [configuration](docs/guide/configuration.md) have the rest.
 ## What it does
 
 - **Reads the plan's own meter.** `subgate sample` and the status line take the weekly and five-hour readings from
