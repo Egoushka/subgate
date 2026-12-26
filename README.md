@@ -83,17 +83,9 @@ wraps a job so it asks first and reports after. Make real tokens with `subgate t
 
 ## Measured
 
-Not measured in this editing session (2026-12-19, no shell available). The commands that produce each check are recorded so they can be run and the results filled in.
-
-| Claim | Command / source | Last run | Result |
-| --- | --- | --- | --- |
-| Acceptance smoke checks pass (health, admit, signal, status, metrics, no-credentials, no-admin-api, consumer status) against `examples/config.yaml` | `SUBGATE_CONSUMER_TOKEN=example-consumer-token-0001 SUBGATE_SIGNAL_TOKEN=example-signal-token-0001 scripts/smoke.sh` (runs `acceptance/v0.1/*.hurl`) | not run | not measured |
-| Unit and integration test suite passes | `scripts/check.sh` (prints pass/fail per test name) | not run | not measured |
-| Status-line wall time and serve RSS after 10,000 admit+report pairs (bench harness, B1/B2) | `scripts/bench.sh` (budgets defined in script/spec; record observed values) | not run | not measured |
-| Controller simulation self-checks pass | `python3 scripts/bench-controller.py --check` | not run | not measured |
-| Example config token hashes match placeholder tokens | `scripts/example-hashes.sh` | not run | not measured |
-
-Details and update instructions: [docs/claims.md](docs/claims.md). CI runs build, format, tests, smoke, bench, container, and hygiene checks on pull requests (`.github/workflows/ci.yml`).
+No result is recorded here yet. CI runs build, format, tests, the smoke checks, the bench, the container build and
+hygiene checks on every pull request ([ci.yml](.github/workflows/ci.yml)); [docs/claims.md](docs/claims.md) gives the
+command behind each claim.
 
 What is not measured: end-to-end accuracy of attribution against a real Anthropic subscription meter; real-world API spend saved; latency/overhead in production workloads; behavior under multi-day real usage. The attribution design and simulation are described in [docs/adr/0005-attribution.md](docs/adr/0005-attribution.md) and `scripts/bench-controller.py` (a model, not a production measurement).
 

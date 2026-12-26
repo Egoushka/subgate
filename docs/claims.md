@@ -2,9 +2,9 @@
 
 Each claim names the command that produces it, the last run date, and the observed output. No numeric thresholds are set here; compare outputs across runs to see changes.
 
-## Not measured in this session
+## Checks
 
-No shell was available in this editing session (2026-12-19), so no command below was executed. Each entry records how to produce the measurement.
+No result is recorded for these yet. Each entry names the command that produces one.
 
 | Claim | Command | Last run | Output | Source |
 | --- | --- | --- | --- | --- |
