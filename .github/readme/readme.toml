@@ -1,6 +1,7 @@
-# README system (Egoushka/ci readme-kit): the banner, the promise line and the demo are drawn from this file.
+# README system (Egoushka/ci readme-kit): the welcome picture's text, the promise line and the demo come from this file.
 name = "subgate"
-promise = "A self-hosted ledger that gives each of your programs a paced weekly share of your own AI subscription."
+promise = "Share your own AI subscription fairly between your programs and yourself, with a weekly slice and a pace for each."
+welcome = "subgate: a cake cut into slices for you, a nightly job, reviews and mail. The nightly job is eating ahead of its pace, and for now subgate only writes that down."
 kind = "tool"
 tags = ["C# / .NET 11", "HTTP API", "CLI", "self-hosted"]
 

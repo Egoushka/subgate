@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
-  <img alt="subgate: A self-hosted ledger that gives each of your programs a paced weekly share of your own AI subscription." src=".github/readme/banner-light.svg" width="100%">
+  <source media="(max-width: 600px)" srcset=".github/readme/welcome-phone.svg">
+  <img alt="subgate: a cake cut into slices for you, a nightly job, reviews and mail. The nightly job is eating ahead of its pace, and for now subgate only writes that down." src=".github/readme/welcome.svg" width="100%">
 </picture>
 
 <p>
@@ -9,11 +9,7 @@
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-5f5a51"></a>
 </p>
 
-A self-hosted ledger that gives each of your programs a paced weekly share of your own AI subscription.
-
-<!-- readme:status:start -->
-**Active**. I work on it this month.
-<!-- readme:status:end -->
+Share your own AI subscription fairly between your programs and yourself, with a weekly slice and a pace for each.
 
 You run scheduled agents on your own Claude subscription: a nightly job, a triage bot, your own sessions. They all
 draw on one weekly allowance, and the plan's meter shows the total, not who used it. subgate keeps the books: each
