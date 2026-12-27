@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
-  <img alt="subgate: A self-hosted ledger that gives each of your programs a paced weekly share of your own AI subscription." src=".github/readme/banner-light.svg" width="100%">
+  <source media="(max-width: 600px)" srcset=".github/readme/welcome-phone.svg">
+  <img alt="subgate: a cake cut into slices for you, a nightly job, reviews and mail. The nightly job is eating ahead of its pace, and for now subgate only writes that down." src=".github/readme/welcome.svg" width="100%">
 </picture>
 
 <p>
@@ -9,11 +9,12 @@
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-5f5a51"></a>
 </p>
 
-A self-hosted ledger that gives each of your programs a paced weekly share of your own AI subscription.
+Share your own AI subscription fairly between your programs and yourself, with a weekly slice and a pace for each.
 
-<!-- readme:status:start -->
-**Active**. I work on it this month.
-<!-- readme:status:end -->
+You run scheduled agents on your own Claude subscription: a nightly job, a triage bot, your own sessions. They all
+draw on one weekly allowance, and the plan's meter shows the total, not who used it. subgate keeps the books: each
+program asks before a job and reports after, and you read who is ahead of their pace. It is for one person on their
+own login. Today it records and advises (**observe mode**); it refuses nothing on the plan's behalf.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/demo-dark.svg">
@@ -24,13 +25,50 @@ A self-hosted ledger that gives each of your programs a paced weekly share of yo
 <a href="examples/README.md">examples/README.md</a>: the meter reads 42% with the whole week still ahead (the example's
 reset is in 2100), so <code>example-job</code> is over pace and enforce mode would send it to the API key.</sub>
 
-## Who uses it
+## What your jobs sharing a ledger gets you
 
-| Person | Job | Command |
-| --- | --- | --- |
-| Someone running several automated programs on one subscription | Check whether a job fits the program's paced share before it starts | `subgate run --consumer nightly-job -- claude -p "..." --output-format stream-json --verbose` |
-| The subscription owner | See the plan's weekly meter and the owner's remaining share in Claude Code | Configure `subgate statusline` as the Claude Code status-line command |
-| The person operating the ledger | Post the plan's meter reading on a timer | `subgate sample --once` |
+- **Find the job that eats your week.** Each program has a share of the weekly meter and a pace line through the week.
+  `GET /v1/status` shows use against that line for every one of them ([example below](#half-a-week-two-programs-and-you)).
+- **Rehearse limits before anything enforces them.** Every answer carries `would`: `allow`, `hold`, `api` or `cheap`,
+  by the action you set for that program. The metric `subgate_admit_total{would=...}` counts how often each job would
+  have been turned away, so you can tune shares on real traffic first.
+- **See your own room inside Claude Code.** `subgate statusline` as the status-line command prints
+  `week 40% used | you 20% left`: what the automation has left you under your own pace.
+- **Wrap a scheduled command in one line.** `subgate run --consumer nightly-job -- claude -p "..."
+  --output-format stream-json --verbose` asks, runs, and reports cost and meter. If subgate is down, the job runs and
+  the report is sent next time; with `--on-unavailable hold` it does not start.
+- **Put anything that speaks HTTP on the same books.** A cron script, a CI step or an n8n flow calls
+  [`/v1/admit` and `/v1/usage`](docs/guide/api.md) with its own token.
+- **Alert on the week in Prometheus and Grafana.** `/metrics` has the meter, each program's use and pace line, open
+  jobs and the age of the last meter reading, so a dead reporter shows up too.
+
+## Half a week, two programs and you
+
+Built as in the [quickstart](#quickstart), [examples/shared-week.sh](examples/shared-week.sh) plays this: the week is
+half gone, two programs run one job each (stand-ins that print the result line Claude Code prints) and the meter moves
+from 10% to 40%. It needs curl and Python 3, and no account.
+
+```sh
+sh examples/shared-week.sh
+```
+
+```text
+weekly meter 40%, half the week gone
+consumer              share   used  pace line  state
+example-automation      10%     3%       5.0%  OK
+example-job             45%    27%      22.5%  OVER_PACE
+you                     40%     0%      20.0%  OK
+
+may the next job start?
+example-job          decision=allow would=api
+example-automation   decision=allow would=allow
+
+what your Claude Code status line would read:
+claude | week 40% used | you 20% left
+```
+
+The meter rose by 30 points and subgate split the rise by what each job reported (4.50 and 0.50 USD), so
+`example-job` is past its pace and enforce mode would send its next job to your API key.
 
 ## Quickstart
 
@@ -53,49 +91,23 @@ kill %1
 `scripts/fetch-pace.sh` downloads the pace engine (`Switchknife.Pace`) at the commit pinned in `external/pace.ref`,
 until that engine is on nuget.org.
 
-### Run the released image
+Released images are `ghcr.io/egoushka/subgate:<version>`, for example `ghcr.io/egoushka/subgate:0.1.2`;
+[the quickstart guide](docs/guide/quickstart.md) writes a config and mounts it.
 
-This needs Docker and a config of your own; [the quickstart guide](docs/guide/quickstart.md) writes one and mounts
-it:
-
-```text
-docker run --rm ghcr.io/egoushka/subgate:0.1.0 --version
-```
-
-`subgate doctor` prints a redacted report for an issue and sends nothing; with the image, run
-`docker run --rm ghcr.io/egoushka/subgate doctor`.
-
-### Connect your own subscription
-
-This needs Claude Code signed in on the same machine: `subgate sample` posts the plan's meter, and `subgate run`
-wraps a job so it asks first and reports after. Make real tokens with `subgate token new <name>`; the
+To connect your own subscription you need Claude Code signed in on the same machine: `subgate sample` posts the plan's
+meter and `subgate run` wraps your jobs. Make real tokens with `subgate token new <name>`; the
 [CLI guide](docs/guide/cli.md) and [configuration](docs/guide/configuration.md) have the rest.
+`subgate doctor` prints a redacted report for an issue and sends nothing.
+
 ## What it does
 
 - **Reads the plan's own meter.** `subgate sample` and the status line take the weekly and five-hour readings from
   what Claude Code already receives, and post them to `/v1/signal`.
 - **Gives each program a share.** The config sets a percentage per program (a consumer); what they leave unclaimed is
   the reserve. Each share is paced over the week, and unused allowance carries forward.
-- **Answers before a job.** `POST /v1/admit` returns the decision, a lease and the program's share, use and state;
-  `subgate run -- <command>` does the asking and the reporting around any command.
-- **Shows where the week went.** `GET /v1/status`, `GET /v1/status/{consumer}` and Prometheus metrics on `/metrics`.
-- **Measures you, never asks you.** Your own interactive sessions count toward the meter and are never held.
-
-## Measured
-
-No result is recorded here yet. CI runs build, format, tests, the smoke checks, the bench, the container build and
-hygiene checks on every pull request ([ci.yml](.github/workflows/ci.yml)); [docs/claims.md](docs/claims.md) gives the
-command behind each claim.
-
-What is not measured: end-to-end accuracy of attribution against a real Anthropic subscription meter; real-world API spend saved; latency/overhead in production workloads; behavior under multi-day real usage. The attribution design and simulation are described in [docs/adr/0005-attribution.md](docs/adr/0005-attribution.md) and `scripts/bench-controller.py` (a model, not a production measurement).
-
-## What it does not do
-
-- It is not a proxy and not in the request path. It does not hold provider tokens/keys, does not rotate accounts, and does not change how a client identifies itself.
-- It does not share a subscription across people. It is designed for one owner on one login. Independent software, not affiliated with or endorsed by Anthropic; see [docs/legal.md](docs/legal.md).
-- Release 0.1.0 does not enforce decisions: every admit answer is `allow`. The response includes a `would` field showing what enforce mode would answer. Enforce actions (`hold`, `api`, `cheap`) are specified for v0.2 ([spec](docs/specs/v0.2-weight-controller.md)).
-- It does not read the provider meter by itself; a reporter (`subgate sample`, `subgate statusline`, or `subgate run`) must post readings to `/v1/signal`.
-- It does not provide a web console in v0.1.
+- **Answers before a job.** `POST /v1/admit` returns the decision, a lease (a reservation that lasts until the job
+  reports) and the program's share, use and state.
+- **Measures you, never gates you.** Your own interactive sessions count toward the meter and are never held.
 
 ## How it works
 
@@ -110,17 +122,36 @@ flowchart LR
 
 The config defines consumers (named programs), a percentage share for each, and hashed tokens. The ledger records meter signals and reported usage in a local SQLite state file (`state` in config). Admit decisions are paced against the weekly meter window; unused allowance carries forward within the window. See [architecture](docs/architecture.md), [how it works](docs/guide/how-it-works.md), and [ADRs](docs/adr/).
 
-## Status
+## What it does not do
 
-v0.1.2 source (2026-12-14, see [CHANGELOG](CHANGELOG.md)); latest GitHub release tag: v0.1.0 (2026-11-15). Mode: observe (decisions are recorded; enforcement is planned for v0.2). .NET 11 / Native AOT. License: MIT.
+- It enforces nothing yet: every admit answer is `allow`, and `would` shows what enforce mode would answer.
+- It is not a proxy and not in the request path. It holds no provider credential and refuses any request that carries
+  one.
+- It does not share a subscription across people. One owner, one login. Independent software, not affiliated with or
+  endorsed by Anthropic; read [docs/legal.md](docs/legal.md).
+- It does not read the provider meter by itself: `subgate sample`, `subgate statusline` or `subgate run` must post
+  readings.
+- It has no web console.
+- No result on a real subscription is recorded: how accurately it splits use, and what it saves, are unmeasured
+  ([docs/claims.md](docs/claims.md) gives the command behind each claim).
+
+## Where it is going
+
+| | What | Source |
+|---|---|---|
+| Works today | Observe mode: shares, pace, `would`, status, metrics, `run`, `statusline`, `sample` | [v0.1 spec](docs/specs/v0.1.md) |
+| Planned | Enforce mode: `hold`, and a published plan that says what share of each program's work goes to the plan, to your API key or waits, under a daily dollar cap | [v0.2 spec](docs/specs/v0.2-weight-controller.md) |
+| Planned | A held job asks you for approval through a webhook; a console on the API | [roadmap](docs/roadmap.md) |
+| Planned | A second subscription (OpenAI or Codex) through the same engine | [roadmap](docs/roadmap.md) |
+| Planned | A frozen `/v1` API and config format, once a second person runs it | [roadmap](docs/roadmap.md) |
 
 ## Help and feedback
 
 - Guide: [docs/guide/index.md](docs/guide/index.md) (quickstart, configuration, commands, API, troubleshooting)
-- Design: [docs/features.md](docs/features.md), [docs/architecture.md](docs/architecture.md), [docs/roadmap.md](docs/roadmap.md), [docs/specs/v0.1.md](docs/specs/v0.1.md)
-- Claims/measurements: [docs/claims.md](docs/claims.md)
-- Legal/terms note: [docs/legal.md](docs/legal.md)
-- Issues: [github.com/Egoushka/subgate/issues/new/choose](https://github.com/Egoushka/subgate/issues/new/choose). Include `subgate doctor` output and remove tokens/hashes/real usage numbers.
+- Design: [features](docs/features.md), [architecture](docs/architecture.md), [decisions](docs/adr/)
+- Changes: [CHANGELOG](CHANGELOG.md)
+- Something broke or is unclear: [open an issue](https://github.com/Egoushka/subgate/issues/new/choose). Include
+  `subgate doctor` output and remove tokens, hashes and real usage numbers.
 
 ## Licence
 

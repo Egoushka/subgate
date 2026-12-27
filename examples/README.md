@@ -19,6 +19,8 @@ curl -s -H "authorization: Bearer example-signal-token-0001" -d @examples/signal
 curl -s localhost:8070/v1/status
 ```
 
+`shared-week.sh` plays half a week with two programs and you, and prints who used what and what enforce mode would answer.
+
 `signal-7d.json` is a weekly reading of 42% whose `resets_at` is a fixed date in 2100, so the example never goes stale. A real
 reporter sends the plan's own reset time.
 
